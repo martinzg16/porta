@@ -31,7 +31,7 @@ discarding either.
 
 No new key is generated if `history.porta` exists and its key is missing. There
 is no fallback to plain text either. After unlocking/authorising the Keychain,
-use "Retry encrypted history". If the file is damaged or the key is lost, keep
+use "Reintentar historial cifrado" (Retry encrypted history). If the file is damaged or the key is lost, keep
 the files and the Keychain; there is no recovery without the key.
 
 Don't downgrade to an older version: it could create another unencrypted

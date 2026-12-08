@@ -45,6 +45,8 @@ The impact I'm after is everyday: less going back, fewer repeated searches, fewe
 - Saves text, images and file references copied while it's running.
 - Lets you search, pick with ↑/↓ and paste with Enter.
 - Filters by **All**, **Personal info**, **Work** and **Other**.
+
+Porta's interface is in Spanish for now: the filters read *Todos*, *Datos personales*, *Trabajo* and *Otros*.
 - Classifies text with local rules, with manual overrides and a way back to automatic.
 - Keeps history across sessions, and lets you pause or clear it.
 

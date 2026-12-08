@@ -10,7 +10,7 @@ Intel or Apple Silicon Mac, macOS 14 or later. Open the DMG and drag Porta into 
 - If the key is missing, Keychain access is denied or the file can't be decrypted, Porta stops capturing and never saves data in clear text or overwrites the file with an empty history.
 - If two instances of the new version run, only one can open the history.
 
-**macOS may ask for permission to access the Keychain key**, especially when switching versions of this locally signed beta. Unlock the Keychain and use "Retry encrypted history" from the menu. If that doesn't solve it, keep the files and the Keychain; don't delete or replace the key. There is no recovery without the key. Moving the history to another Mac is not guaranteed. Avoid going back to older versions: they may save unencrypted data again.
+**macOS may ask for permission to access the Keychain key**, especially when switching versions of this locally signed beta. Unlock the Keychain and use "Reintentar historial cifrado" (Retry encrypted history) from the menu. If that doesn't solve it, keep the files and the Keychain; don't delete or replace the key. There is no recovery without the key. Moving the history to another Mac is not guaranteed. Avoid going back to older versions: they may save unencrypted data again.
 
 Encryption protects the file at rest, not data in memory or the active clipboard. It doesn't remove old copies in backups or snapshots and doesn't turn Porta into a password manager.
 
