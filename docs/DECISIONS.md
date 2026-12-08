@@ -1,31 +1,31 @@
-# Decisiones de producto y técnicas
+# Product and technical decisions
 
-## 1. Recuperar contenido antes de volver a buscarlo
+## 1. Recover content instead of searching for it again
 
-La primera necesidad fue un historial accesible al pegar. Porta captura representaciones públicas del portapapeles, conserva un número acotado de elementos y permite buscar por texto o tipo. No intenta recuperar copias anteriores a su ejecución.
+The first need was a history reachable at paste time. Porta captures the public representations of the clipboard, keeps a bounded number of items and lets you search by text or type. It doesn't try to recover copies made before it was running.
 
-## 2. Dejar libre Command + V
+## 2. Leave Command + V alone
 
-El selector inicial interceptaba Command + V. En el uso con Wispr, esto interfería con la inserción del dictado. La solución fue dar al historial su propio atajo, Command + Option + V, y dejar el pegado normal en manos de la aplicación de destino.
+The first picker intercepted Command + V. With Wispr, that interfered with how dictated text is inserted. The fix was to give the history its own shortcut, Command + Option + V, and leave normal paste to the target app.
 
-El atajo elegido tiene una contrapartida conocida: coincide con mover archivos copiados en Finder. Pausar o cerrar Porta libera la combinación. Personalizarla queda pendiente.
+The chosen shortcut has a known trade-off: it matches moving copied files in Finder. Pausing or quitting Porta frees the combination. Making it configurable is still pending.
 
-## 3. Separar apertura y pegado
+## 3. Split opening from pasting
 
-La captura original con `CGEvent.tapCreate` dependía de Accesibilidad. Tras una actualización, la app seguía abierta pero el atajo no se registraba.
+The original capture with `CGEvent.tapCreate` depended on Accessibility. After an update, the app stayed open but the shortcut was no longer registered.
 
-La implementación actual usa `RegisterEventHotKey` para abrir el selector. Accesibilidad se solicita para simular Command + V al pegar en otra app. Esto permite consultar el historial aunque falte ese permiso.
+The current implementation uses `RegisterEventHotKey` to open the picker. Accessibility is requested only to simulate Command + V when pasting into another app. That way the history can be browsed even without that permission.
 
-## 4. Categorías locales y corregibles
+## 4. Local, correctable categories
 
-Se añaden Datos personales, Trabajo y Otros. Las expresiones regulares detectan patrones y palabras; no hacen una interpretación semántica del contenido. Es una primera versión sencilla, transparente y sin servicios externos.
+Personal info, Work and Other are added. Regular expressions detect patterns and words; they don't interpret meaning. It's a deliberately simple first version: transparent and with no external services.
 
-`categoryOverride` es opcional: los historiales anteriores se pueden decodificar sin migración destructiva. Sin una corrección, la categoría se calcula a partir del texto. Si el usuario la cambia, se guarda y se conserva al volver a capturar un elemento con el mismo identificador.
+`categoryOverride` is optional: older histories decode without a destructive migration. Without an override, the category is computed from the text. If the user changes it, the override is saved and kept when an item with the same identifier is captured again.
 
-Los identificadores se calculan con SHA-256 sobre las representaciones del contenido. Si dos copias tienen distinto formato, pueden tener identificadores diferentes aunque su texto visible coincida.
+Identifiers are SHA-256 hashes of the content's representations. If two copies come in different formats, they may get different identifiers even when their visible text matches.
 
-## 5. Un proyecto pequeño, con límites explícitos
+## 5. A small project with explicit limits
 
-Un único archivo Swift facilita recorrer el flujo completo. Si el proyecto crece, separar almacenamiento, clasificación y presentación será un paso natural. Por ahora no hay sincronización, telemetría, cuentas, dependencias externas ni modelo de IA.
+A single Swift file makes it easy to follow the whole flow. If the project grows, splitting storage, classification and presentation will be a natural next step. For now there is no sync, telemetry, accounts, external dependencies or AI model.
 
-La persistencia local no equivale a almacenamiento seguro de secretos: el JSON no está cifrado. Los límites de tamaño y las marcas de exclusión reducen el alcance, pero no convierten Porta en un gestor de contraseñas.
+Since 1.4 the stored history is encrypted (see [privacy and storage](PRIVACY.md)). Encryption at rest still doesn't make Porta a secret store: size limits and exclusion markers narrow what's kept, but they don't turn Porta into a password manager.

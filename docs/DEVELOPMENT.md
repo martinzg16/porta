@@ -1,97 +1,97 @@
-# Desarrollo
+# Development
 
-## Estructura
+## Structure
 
 ```text
-Source/main.swift        Modelo, captura, categorías, interfaz y pruebas
-Resources/Info.plist      Metadatos del paquete de macOS
-build.sh                 Compilación y firma local
-Porta.app/               Resultado generado; excluido de Git
+Source/main.swift        Model, capture, categories, interface and tests
+Resources/Info.plist      macOS bundle metadata
+build.sh                 Local build and signing
+Porta.app/               Generated output; excluded from Git
 ```
 
-Requisitos: macOS 14 o posterior, Intel o Apple Silicon y herramientas de línea de comandos de Xcode. La compilación utiliza Swift en modo de lenguaje 5 y los frameworks AppKit, ApplicationServices, CryptoKit y Carbon.
+Requirements: macOS 14 or later, Intel or Apple Silicon, and the Xcode command line tools. The build uses Swift in language mode 5 and the AppKit, ApplicationServices, CryptoKit and Carbon frameworks.
 
 ```sh
 zsh build.sh
 ```
 
-El script copia el Info.plist, compila los ejecutables ARM64 e Intel y los combina con lipo y aplica una firma ad hoc. No hace una distribución notarizada. `SWIFT_MODULECACHE_PATH` permite cambiar la ubicación de la caché del compilador.
+The script copies Info.plist, compiles the ARM64 and Intel executables, merges them with lipo and applies an ad hoc signature. It does not produce a notarized distribution. `SWIFT_MODULECACHE_PATH` changes where the compiler cache lives.
 
-## Pruebas
+## Tests
 
 ```sh
-# Solo clasificación y compatibilidad del modelo; sin acceder al portapapeles:
+# Classification and model compatibility only; no clipboard access:
 Porta.app/Contents/MacOS/Porta --category-self-test
 
-# Añade pruebas sobre un portapapeles de nombre único:
+# Adds tests on a uniquely named pasteboard:
 Porta.app/Contents/MacOS/Porta --self-test
 
-# Registro real del atajo; cerrar antes la instancia normal de Porta:
+# Real shortcut registration; quit the normal Porta instance first:
 Porta.app/Contents/MacOS/Porta --shortcut-self-test
 ```
 
-Las pruebas usan ejemplos sintéticos. El test completo no altera el portapapeles general y comprueba texto, imágenes, referencias a archivos, persistencia, deduplicación, exclusiones y tamaño máximo. Requiere una sesión de macOS que permita los servicios de AppKit y portapapeles.
+Tests use synthetic examples. The full test leaves the general clipboard untouched and checks text, images, file references, persistence, deduplication, exclusions and maximum size. It needs a macOS session that allows AppKit and pasteboard services.
 
-La prueba del atajo registra y libera Command + Option + V. Puede fallar si otra app o una instancia de Porta ya tiene registrada la combinación. No prueba por sí sola la interacción de teclado ni la compatibilidad con Wispr.
+The shortcut test registers and releases Command + Option + V. It can fail if another app or Porta instance already holds the combination. On its own it doesn't test keyboard interaction or compatibility with Wispr.
 
-## Comprobación manual
+## Manual check
 
-1. Copiar varios textos y abrir el selector con Command + Option + V.
-2. Buscar, cambiar filtros y corregir una categoría.
-3. Copiar de nuevo el mismo contenido y comprobar que conserva la corrección.
-4. Cerrar y abrir Porta para comprobar persistencia.
-5. Pegar en una app de destino con Accesibilidad concedida.
-6. Probar Command + V y un dictado real con Wispr.
-7. Pausar y reanudar; comprobar que el atajo se libera y vuelve a registrarse.
+1. Copy several texts and open the picker with Command + Option + V.
+2. Search, switch filters and correct a category.
+3. Copy the same content again and check the override is kept.
+4. Quit and reopen Porta to check persistence.
+5. Paste into a target app with Accessibility granted.
+6. Try Command + V and a real dictation with Wispr.
+7. Pause and resume; check the shortcut is released and registered again.
 
-## Actualizaciones locales
+## Local updates
 
-Compilar no sustituye el proceso que ya está abierto: salir de Porta desde su menú y abrir la nueva app. La firma ad hoc puede requerir renovar Accesibilidad tras recompilar. Abrir el historial debe seguir funcionando sin ese permiso.
+Building doesn't replace the running process: quit Porta from its menu and open the new app. Ad hoc signing may require renewing Accessibility after rebuilding. Opening the history must keep working without that permission.
 
-No añadir historiales, diagnósticos locales ni capturas que contengan datos reales al repositorio. Para informes de errores, usar ejemplos sintéticos y describir pasos reproducibles.
+Don't add histories, local diagnostics or screenshots containing real data to the repository. For bug reports, use synthetic examples and describe reproducible steps.
 
-## Distribución
+## Distribution
 
 ```sh
 zsh scripts/package.sh
 zsh scripts/verify-package.sh dist/Porta-1.4-universal-beta.dmg
 ```
 
-Genera un DMG con Porta, un acceso a Aplicaciones y SHA-256.
-El verificador copia la aplicación fuera del DMG, valida su firma y ejecuta
-las pruebas sobre esa copia. No usa el historial ni el portapapeles general.
+Produces a DMG with Porta, an Applications shortcut and a SHA-256.
+The verifier copies the app out of the DMG, validates its signature and runs
+the tests on that copy. It doesn't use the history or the general clipboard.
 
-GitHub Actions construye un único DMG en macOS 14 y prueba ese mismo archivo
-en macOS 14 ARM, 15 Intel y 26 ARM. Un tag `v1.4-beta.1` publica una prerelease
-solo cuando todas las comprobaciones pasan. Los otros pushes solo prueban.
-Antes de crear un nuevo tag, actualizar versión, build y notas de release.
+GitHub Actions builds a single DMG on macOS 14 and tests that same file
+on macOS 14 ARM, 15 Intel and 26 ARM. A `v1.4-beta.1` tag publishes a prerelease
+only when every check passes. Other pushes only run tests.
+Before creating a new tag, update the version, build number and release notes.
 
-### Firma y notarización
+### Signing and notarization
 
-No subir certificados, contraseñas ni claves al repositorio. Configurar un
-certificado Developer ID Application en el llavero y credenciales mediante
-`xcrun notarytool store-credentials`. Después:
+Never commit certificates, passwords or keys. Set up a Developer ID
+Application certificate in the keychain and credentials with
+`xcrun notarytool store-credentials`. Then:
 
 ```sh
-SIGNING_IDENTITY="Developer ID Application: NOMBRE (TEAMID)" \
+SIGNING_IDENTITY="Developer ID Application: NAME (TEAMID)" \
 NOTARY_PROFILE="porta-notary" zsh scripts/package.sh
 ```
 
-La variante firmada exige notarización aceptada, adjunta el ticket y comprueba
-Gatekeeper antes de crear el DMG sin el sufijo beta. Esta ruta requiere un
-certificado real y no queda validada por las pruebas de la beta ad hoc.
-Referencia: https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution
+The signed variant requires an accepted notarization, staples the ticket and checks
+Gatekeeper before creating the DMG without the beta suffix. This path needs a
+real certificate and is not validated by the ad hoc beta tests.
+Reference: https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution
 
-### Validación manual antes de recomendar uso general
+### Manual validation before recommending general use
 
-En un Mac limpio, descargar desde GitHub con Safari, instalar en Aplicaciones
-y comprobar Gatekeeper, bienvenida, captura, búsqueda, copia sin permiso,
-pegado con permiso, reinicio, actualización y conflicto de atajo.
-Probar al menos TextEdit, Finder, un navegador y las aplicaciones destino
-habituales. CI no concede Accesibilidad ni verifica el pegado entre apps.
+On a clean Mac, download from GitHub with Safari, install into Applications
+and check Gatekeeper, welcome, capture, search, copy without permission,
+paste with permission, restart, update and shortcut conflicts.
+Test at least TextEdit, Finder, a browser and your usual target apps.
+CI doesn't grant Accessibility or verify cross-app paste.
 
-## Cifrado y pruebas del Llavero
+## Encryption and Keychain tests
 
-`Source/EncryptedHistory.swift` gestiona AES-GCM, la clave del Llavero y la migración. `Source/EncryptionTests.swift` contiene pruebas con claves en memoria y carpetas temporales. `--keychain-self-test` crea y elimina una entrada de servicio aleatorio `local.martin.porta.test.UUID` y la recupera desde otro proceso; no lee la clave real de Porta. Se ejecuta durante el empaquetado y al verificar el DMG.
+`Source/EncryptedHistory.swift` handles AES-GCM, the Keychain key and migration. `Source/EncryptionTests.swift` holds tests with in-memory keys and temporary folders. `--keychain-self-test` creates and deletes an entry with a random service `local.martin.porta.test.UUID` and recovers it from another process; it never reads Porta's real key. It runs during packaging and when verifying the DMG.
 
-Probar manualmente la primera autorización del Llavero y la actualización entre firmas distintas. Las pruebas automatizadas no garantizan que macOS no pida confirmación al usuario. El archivo legado solo se retira tras verificar la migración.
+Manually test the first Keychain authorisation and updating across different signatures. Automated tests can't guarantee macOS won't prompt the user. The legacy file is only removed after the migration is verified.

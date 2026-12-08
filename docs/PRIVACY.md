@@ -1,53 +1,55 @@
-# Privacidad y almacenamiento
+# Privacy and storage
 
-Porta no implementa red, analítica ni sincronización. Clasifica localmente.
+Porta has no networking, analytics or sync. It classifies locally.
 
-## Historial cifrado (desde 1.4)
+## Encrypted history (since 1.4)
 
-`~/Library/Application Support/Porta/history.porta` contiene un encabezado de
-versión no secreto, seguido del nonce, ciphertext y tag de AES-256-GCM. Todo
-el JSON del historial está cifrado: textos, imágenes, referencias a archivos,
-metadatos, títulos y categorías. Cada guardado usa un nonce aleatorio nuevo.
+`~/Library/Application Support/Porta/history.porta` holds a non-secret version
+header followed by the AES-256-GCM nonce, ciphertext and tag. The whole history
+JSON is encrypted: text, images, file references, metadata, titles and
+categories. Every save uses a fresh random nonce.
 
-La clave aleatoria de 256 bits se guarda como contraseña genérica en el Llavero
-login de macOS, servicio `local.martin.porta.history-key.v1`, cuenta `aes256`.
-No se guarda en archivos de Porta, no se envía a un servidor y no se configura
-sincronización iCloud. Se respetan los controles de acceso por aplicación del
-Llavero; no se concede acceso a todas las aplicaciones. No se usa el Llavero
-Data Protection, que requiere una configuración de firma diferente: no se
-promete protección ThisDeviceOnly ni revocación al bloquear la pantalla.
+The random 256-bit key is stored as a generic password in the macOS login
+Keychain, service `local.martin.porta.history-key.v1`, account `aes256`. It is
+not stored in Porta's files, not sent to any server, and iCloud sync is not
+enabled. The Keychain's per-app access controls are respected; access is not
+granted to all apps. The Data Protection Keychain is not used, since it needs a
+different signing setup: no ThisDeviceOnly protection or revocation on screen
+lock is promised.
 
-La clave y el historial descifrado permanecen en memoria mientras Porta está
-abierta. El cifrado protege el archivo almacenado, no un proceso comprometido,
-la sesión desbloqueada, el portapapeles del sistema ni datos pegados en otra app.
+The key and the decrypted history stay in memory while Porta is open.
+Encryption protects the stored file, not a compromised process, an unlocked
+session, the system clipboard or data pasted into another app.
 
-## Migración y fallos
+## Migration and failures
 
-El antiguo `history.json` se cifra, se sincroniza a disco, se vuelve a leer,
-se autentica y se compara antes de eliminar el archivo antiguo. Un fallo
-conserva los datos existentes y detiene la captura. Si una interrupción deja
-ambos archivos, solo se retira el antiguo si el contenido completo coincide;
-si divergen, Porta se bloquea sin fusionarlos ni descartarlos.
+The old `history.json` is encrypted, flushed to disk, read back, authenticated
+and compared before the old file is deleted. A failure keeps the existing data
+and stops capture. If an interruption leaves both files, the old one is removed
+only if the full contents match; if they diverge, Porta locks without merging or
+discarding either.
 
-No se genera otra clave si ya existe `history.porta` y falta su clave. Tampoco
-se hace fallback a texto claro. Tras desbloquear/autorizar el Llavero, usa
-«Reintentar historial cifrado». Si el archivo está dañado o la clave se ha
-perdido, conserva archivos y Llavero; no existe recuperación sin la clave.
+No new key is generated if `history.porta` exists and its key is missing. There
+is no fallback to plain text either. After unlocking/authorising the Keychain,
+use "Retry encrypted history". If the file is damaged or the key is lost, keep
+the files and the Keychain; there is no recovery without the key.
 
-No vuelvas a una versión antigua: podría crear otro historial sin cifrar.
-Eliminar el archivo original no borra snapshots, backups ni sectores de SSD.
-No se garantiza recuperar el historial trasladando solo el archivo a otro Mac.
+Don't downgrade to an older version: it could create another unencrypted
+history. Deleting the original file doesn't erase snapshots, backups or SSD
+sectors. Moving only the file to another Mac is not guaranteed to recover the
+history.
 
-## Otros datos y permisos
+## Other data and permissions
 
-La carpeta tiene permisos 0700 y los archivos 0600. `history.lock` coordina
-instancias; `status.json` contiene PID, estado del atajo, pausa y Accesibilidad,
-sin contenido copiado. Estos permisos no bloquean a procesos con tu usuario.
-La firma ad hoc puede requerir una nueva autorización del Llavero tras actualizar.
+The folder has 0700 permissions and the files 0600. `history.lock` coordinates
+instances; `status.json` holds the PID, shortcut state, pause state and
+Accessibility status, with no copied content. These permissions don't block
+processes running as your user. Ad hoc signing may require re-authorising
+Keychain access after an update.
 
-Accesibilidad es opcional para pegar automáticamente. El historial admite
-100 elementos, 32 MiB de datos y 12 MiB por captura. Excluye las marcas de
-contenido secreto/transitorio que suministra la app de origen, pero no todas
-las aplicaciones las utilizan: Porta no es un gestor de contraseñas.
-Borrar el historial guarda una lista vacía cifrada; no borra la clave, el
-portapapeles activo ni las copias de seguridad. No garantiza borrado físico.
+Accessibility is optional, only for automatic paste. History holds up to
+100 items, 32 MiB of data and 12 MiB per capture. Content flagged as secret or
+transient by the source app is excluded, but not every app sets those flags:
+Porta is not a password manager. Clearing history saves an encrypted empty
+list; it doesn't delete the key, the active clipboard or backups. Physical
+erasure is not guaranteed.

@@ -1,61 +1,60 @@
-# Seguridad de Porta
+# Porta security
 
-Para informar de un problema, utiliza la opción **Report a vulnerability** de
-la pestaña Security de este repositorio. No publiques historiales, contraseñas
-ni datos personales en Issues.
+To report a problem, use **Report a vulnerability** in this repository's
+Security tab. Don't post histories, passwords or personal data in Issues.
 
-## Alcance y límites
+## Scope and limits
 
-Porta es una aplicación local de macOS con acceso al portapapeles. No tiene
-servidor, telemetría, login, actualizador remoto ni dependencias de ejecución
-de terceros. Accesibilidad solo es necesaria para simular el pegado.
+Porta is a local macOS app with clipboard access. It has no server, telemetry,
+login, remote updater or third-party runtime dependencies. Accessibility is
+only needed to simulate paste.
 
-- Desde 1.4, el historial se cifra con AES-256-GCM y una clave del Llavero.
-  Mantiene permisos 0700/0600. El archivo cifrado necesita la clave para
-  recuperarse; memoria, portapapeles activo, malware con acceso al proceso y
-  copias antiguas en claro quedan fuera de esta protección. Consulta
-  [privacidad y migración](docs/PRIVACY.md).
-- Los marcadores de contenido secreto dependen de la app de origen. No se
-  puede garantizar que se excluyan todas las contraseñas o tokens copiados.
-- La beta usa firma ad hoc con hardened runtime, sin Developer ID ni
-  notarización. No es una verificación de identidad del editor por Apple.
-- La web tiene CSP en HTML y no ejecuta recursos de terceros. GitHub Pages
-  no permite configurar aquí cabeceras como frame-ancestors o Permissions-Policy.
-  La CSP en meta no aporta protección contra la inclusión en un iframe.
-- El acceso al repositorio y a la cuenta GitHub sigue siendo parte de la
-  seguridad de distribución. Se recomienda 2FA/passkeys; no se ha auditado
-  la configuración privada de autenticación del titular.
+- Since 1.4, history is encrypted with AES-256-GCM and a Keychain key, with
+  0700/0600 permissions. The encrypted file needs the key to be recovered;
+  memory, the active clipboard, malware with access to the process and old
+  plain-text copies are outside this protection. See
+  [privacy and migration](docs/PRIVACY.md).
+- Secret-content markers depend on the source app. There's no guarantee that
+  every copied password or token is excluded.
+- The beta uses ad hoc signing with hardened runtime, without Developer ID or
+  notarization. It is not an Apple verification of the publisher's identity.
+- The website has a CSP in the HTML and loads no third-party resources. GitHub
+  Pages doesn't allow setting headers such as frame-ancestors or
+  Permissions-Policy here. A meta CSP gives no protection against framing.
+- Access to the repository and the GitHub account remains part of distribution
+  security. 2FA/passkeys are recommended; the owner's private authentication
+  setup has not been audited.
 
-## Revisión del 26 de octubre de 2026
+## Review of 26 October 2026
 
-Se revisaron Swift, scripts, workflows, código de la landing, cabeceras HTTP,
-configuración de alertas GitHub y patrones de secretos en el historial Git.
-Es una revisión de código y configuración, no una auditoría independiente
-ni una garantía de ausencia de vulnerabilidades.
+Swift code, scripts, workflows, landing page code, HTTP headers, GitHub alert
+settings and secret patterns in the Git history were reviewed. This is a code
+and configuration review, not an independent audit or a guarantee that no
+vulnerabilities exist.
 
-Cambios en 1.3.1 beta:
+Changes in 1.3.1 beta:
 
-- Se corrige la creación de la carpeta de datos por el diagnóstico antes de
-  aplicar permisos privados; también se corrigen permisos preexistentes.
-- La carga rechaza rutas simbólicas/no regulares y archivos mayores de 64 MiB,
-  y conserva como máximo 100 elementos, 12 MiB por elemento y 32 MiB de datos.
-- Escritura atómica dentro de una carpeta privada y permisos 0600.
-- Hardened runtime en la beta, sin excepciones de entitlements.
-- Scripts y estilos web externos al HTML; CSP sin unsafe-inline, conexiones,
-  objetos, formularios ni base URL externos. Política no-referrer.
-- Actions fijadas a SHA y checkout sin credenciales persistentes. Dependabot
-  semanal y alertas/correcciones de seguridad activadas.
+- Fixed the diagnostics creating the data folder before private permissions
+  were applied; pre-existing permissions are also corrected.
+- Loading rejects symbolic/non-regular paths and files over 64 MiB, and keeps
+  at most 100 items, 12 MiB per item and 32 MiB of data.
+- Atomic writes inside a private folder with 0600 permissions.
+- Hardened runtime in the beta, with no entitlement exceptions.
+- Web scripts and styles kept outside the HTML; CSP without unsafe-inline and
+  with no external connections, objects, forms or base URL. no-referrer policy.
+- Actions pinned to SHA and checkout without persisted credentials. Weekly
+  Dependabot, and security alerts/fixes enabled.
 
-Las pruebas de regresión usan exclusivamente datos sintéticos y carpetas
- temporales: permisos, enlaces simbólicos, reemplazo atómico, historial
-sobredimensionado/corrupto y límites de elementos, además de las pruebas
-funcionales. CI verifica el DMG en macOS 14 ARM, 15 Intel y 26 ARM.
+Regression tests use only synthetic data and temporary folders: permissions,
+symbolic links, atomic replacement, oversized/corrupt history and item limits,
+plus the functional tests. CI verifies the DMG on macOS 14 ARM, 15 Intel and
+26 ARM.
 
-Prioridades abiertas: firma Developer ID/notarización; validación manual de
-continuidad del Llavero entre actualizaciones ad hoc y de permisos y pegado
-con hardened runtime en un Mac limpio. Borrar el historial no garantiza el
-borrado físico de SSD, snapshots ni backups.
+Open priorities: Developer ID signing/notarization; manual validation of
+Keychain continuity across ad hoc updates, and of permissions and paste with
+hardened runtime on a clean Mac. Clearing history doesn't guarantee physical
+erasure from SSDs, snapshots or backups.
 
-## Cifrado en 1.4
+## Encryption in 1.4
 
-AES-256-GCM, encabezado autenticado, nonce aleatorio por guardado y clave en el Llavero login. Migración con verificación antes de eliminar el original; fallos de clave, autenticación o escritura bloquean posteriores guardados. Pruebas sintéticas cubren migración interrumpida, conflicto, clave perdida, manipulación, reinicio y recuperación de una clave de prueba desde otro proceso. No se relajan ACL del Llavero ni se añaden entitlements de acceso compartido.
+AES-256-GCM, authenticated header, random nonce per save and key in the login Keychain. Migration is verified before the original is deleted; key, authentication or write failures block later saves. Synthetic tests cover interrupted migration, conflicts, lost key, tampering, restart and recovering a test key from another process. Keychain ACLs are not relaxed and no shared-access entitlements are added.
